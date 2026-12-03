@@ -1,12 +1,12 @@
-<title>TH-KFRE Calculator</title>
+<title>TH-KFRE-VJ Calculator</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="TH-KFRE v1.0: 2-year kidney failure risk for Thai adults with CKD G3-G5 (recalibrated 4-variable Kidney Failure Risk Equation).">
+<meta name="description" content="TH-KFRE-VJ v1.0: 2-year kidney failure risk for Thai adults with CKD G3-G5 (recalibrated 4-variable Kidney Failure Risk Equation).">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
 <style>
 /* Layout: clinical form on the left, result panel on the right; stacks to one column on phones.
-   Colours follow the paper's figures: TH-KFRE blue, non-North American KFRE orange; KDIGO heat-map hues for risk. */
+   Colours follow the paper's figures: TH-KFRE-VJ blue, non-North American KFRE orange; KDIGO heat-map hues for risk. */
 :root {
   --bg: #f3f6f7;
   --surface: #ffffff;
@@ -14,7 +14,7 @@
   --ink: #102029;
   --muted: #566672;
   --line: #d5dee3;
-  --accent: #1d6bcc;        /* TH-KFRE */
+  --accent: #1d6bcc;        /* TH-KFRE-VJ */
   --accent-soft: #e3eefb;
   --compare: #d6612a;       /* KFRE non-North American */
   --low: #2e8b5e;
@@ -201,9 +201,10 @@ footer p { margin: 0; max-width: 90ch; }
         </div>
 
         <div class="field">
-          <label for="egfr">eGFR</label>
+          <label for="egfr">eGFR (CKD-EPI 2009)</label>
           <div class="row"><input id="egfr" type="number" inputmode="decimal" min="1" max="200" step="0.1" value="20"><span class="hint" style="align-self:center;white-space:nowrap">mL/min/1.73 m²</span></div>
-          <button type="button" class="linkbtn" id="cr-toggle" aria-expanded="false" aria-controls="cr-box">Calculate from creatinine (CKD-EPI 2021)</button>
+          <span class="hint">TH-KFRE-VJ was derived with the 2009 CKD-EPI equation. Many laboratories now report CKD-EPI 2021, which gives higher values and lower predicted risks; if unsure, calculate eGFR from creatinine below.</span>
+          <button type="button" class="linkbtn" id="cr-toggle" aria-expanded="false" aria-controls="cr-box">Calculate from creatinine (CKD-EPI 2009)</button>
           <div class="calc-cr" id="cr-box" hidden>
             <label for="cr">Serum creatinine</label>
             <div class="row">
@@ -272,30 +273,30 @@ footer p { margin: 0; max-width: 90ch; }
   </div>
 
   <section class="card prose" aria-labelledby="about-h">
-    <h2 id="about-h">About TH-KFRE</h2>
-    <p>TH-KFRE is the 4-variable Kidney Failure Risk Equation (Tangri et al., JAMA 2011) recalibrated for Thai patients. It keeps the original coefficients and changes two numbers: the baseline risk and one slope that stretches the risk score. It was developed in 1,057 adults with CKD G3–G5 seen at the nephrology clinic of Faculty of Medicine Vajira Hospital, Bangkok, in 2021–2022 and followed for 2 years (90 kidney failure events). Death before kidney failure was treated as a competing event.</p>
-    <p>Kidney failure means maintenance dialysis for more than 3 months or kidney transplantation. In the study cohort the KFRE ranked patients well (C statistic 0.94). The published non-North American KFRE overestimated low risks; TH-KFRE corrected this (optimism-corrected calibration slope 0.99).</p>
+    <h2 id="about-h">About TH-KFRE-VJ</h2>
+    <p>TH-KFRE-VJ is the 4-variable Kidney Failure Risk Equation (Tangri et al., JAMA 2011) recalibrated in Thai patients at a single centre, Faculty of Medicine Vajira Hospital (hence “VJ”). It is not a national equation and has not yet been validated in other centres. It keeps the original coefficients and changes two numbers: the baseline risk and one slope that stretches the risk score. It was developed in 1,057 adults with CKD G3–G5 seen at the nephrology clinic of Faculty of Medicine Vajira Hospital, Bangkok, in 2021–2022 and followed for 2 years (90 kidney failure events). Death before kidney failure was treated as a competing event.</p>
+    <p>Kidney failure means maintenance dialysis for more than 3 months or kidney transplantation. In the study cohort the KFRE ranked patients well (C statistic 0.94). The published non-North American KFRE overestimated low risks; TH-KFRE-VJ corrected this (optimism-corrected calibration slope 0.99).</p>
     <details>
       <summary>Equation</summary>
       <div class="eq">
         <p>LP = −0.2201 × (age/10 − 7.036) + 0.2467 × (male − 0.5642)</p>
         <p>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;− 0.5567 × (eGFR/5 − 7.222) + 0.4510 × (ln UACR[mg/g] − 5.137)</p>
-        <p>TH-KFRE 2-year risk = 1 − 0.99464 ^ exp(1.343 × LP)</p>
+        <p>TH-KFRE-VJ 2-year risk = 1 − 0.99464 ^ exp(1.343 × LP)</p>
         <p>KFRE non-North American = 1 − 0.9832 ^ exp(LP)</p>
-        <p>eGFR (CKD-EPI 2021) = 142 × min(Scr/κ,1)^α × max(Scr/κ,1)^−1.200 × 0.9938^age × 1.012 [female]</p>
-        <p>κ = 0.7 (F) / 0.9 (M); α = −0.241 (F) / −0.302 (M); Scr in mg/dL (µmol/L ÷ 88.4)</p>
+        <p>eGFR (CKD-EPI 2009) = 141 × min(Scr/κ,1)^α × max(Scr/κ,1)^−1.209 × 0.993^age × 1.018 [female]</p>
+        <p>κ = 0.7 (F) / 0.9 (M); α = −0.329 (F) / −0.411 (M); Scr in mg/dL (µmol/L ÷ 88.4)</p>
       </div>
     </details>
     <details>
       <summary>Who it is for, and limits</summary>
-      <p>Adults with CKD G3–G5 (eGFR below 60) who are not on dialysis and have not had a transplant. It gives a 2-year risk only; there is no 5-year TH-KFRE.</p>
+      <p>Adults with CKD G3–G5 (eGFR below 60) who are not on dialysis and have not had a transplant. It gives a 2-year risk only; there is no 5-year TH-KFRE-VJ.</p>
       <p>It has been validated internally in one hospital. It has not yet been tested in other Thai hospitals or in primary care. In patients aged 75 or older the study suggested it may underestimate risk. Use it to support, not replace, clinical judgement.</p>
     </details>
   </section>
 
   <footer>
     <p>Nothing you enter leaves this page: the calculation runs in your browser and nothing is stored.</p>
-    <p>Thresholds follow KDIGO 2024: 2-year risk ≥10% for multidisciplinary CKD care, ≥40% to prepare for kidney replacement therapy. Code and validation: github.com/MiggieCS911/THKFRE. Citation: Pongsittisak W, et al. TH-KFRE (manuscript submitted).</p>
+    <p>Thresholds follow KDIGO 2024: 2-year risk ≥10% for multidisciplinary CKD care, ≥40% to prepare for kidney replacement therapy. Code and validation: github.com/MiggieCS911/THKFRE. Citation: Pongsittisak W, et al. TH-KFRE-VJ (manuscript submitted).</p>
   </footer>
 </div>
 
@@ -321,6 +322,10 @@ function kfreNA(age, male, egfr, uacr) { return riskFromLP(kfreLP(age, male, egf
 function ckdEpi2021(scrMgDl, age, male) {
   const k = male ? 0.9 : 0.7, a = male ? -0.302 : -0.241, r = scrMgDl / k;
   return 142 * Math.pow(Math.min(r, 1), a) * Math.pow(Math.max(r, 1), -1.2) * Math.pow(0.9938, age) * (male ? 1 : 1.012);
+}
+function ckdEpi2009(scrMgDl, age, male) {
+  const k = male ? 0.9 : 0.7, a = male ? -0.411 : -0.329, r = scrMgDl / k;
+  return 141 * Math.pow(Math.min(r, 1), a) * Math.pow(Math.max(r, 1), -1.209) * Math.pow(0.993, age) * (male ? 1 : 1.018);
 }
 const MGMMOL_TO_MGG = 8.84;
 /* ===== THKFRE-CALC-END ===== */
@@ -362,7 +367,7 @@ function drawKdigo(g, a) {
     h += "</tr>";
   }
   $("kdigo").innerHTML = h + "</tbody>";
-  $("kcap").textContent = g === null ? "" : `${G_LABEL[g]} ${A_LABEL[a]}. The grid shows CKD category; TH-KFRE gives the patient's own absolute risk within it.`;
+  $("kcap").textContent = g === null ? "" : `${G_LABEL[g]} ${A_LABEL[a]}. The grid shows CKD category; TH-KFRE-VJ gives the patient's own absolute risk within it.`;
 }
 
 function drawScale(th, nn) {
@@ -399,10 +404,10 @@ function drawDots(r) {
 
 function alertsFor(age, egfr, uacr) {
   const a = [];
-  if (age !== null && age < 18) a.push(["stop", "TH-KFRE is for adults aged 18 or older."]);
-  if (egfr !== null && egfr >= 60) a.push(["stop", "eGFR is 60 or higher. TH-KFRE was developed in CKD G3–G5 (eGFR below 60) and does not apply."]);
+  if (age !== null && age < 18) a.push(["stop", "TH-KFRE-VJ is for adults aged 18 or older."]);
+  if (egfr !== null && egfr >= 60) a.push(["stop", "eGFR is 60 or higher. TH-KFRE-VJ was developed in CKD G3–G5 (eGFR below 60) and does not apply."]);
   if (egfr !== null && egfr < 5) a.push(["warn", "eGFR below 5 is outside the range seen in the study (lowest 4.1). If the patient already needs dialysis, a risk estimate is not needed."]);
-  if (age !== null && age >= 75) a.push(["warn", "Age 75 or older: the study suggested TH-KFRE may underestimate risk in this group."]);
+  if (age !== null && age >= 75) a.push(["warn", "Age 75 or older: the study suggested TH-KFRE-VJ may underestimate risk in this group."]);
   if (age !== null && age > 93) a.push(["warn", "Age above 93 is outside the study range (oldest 93)."]);
   if (uacr !== null && uacr > 9000) a.push(["warn", "UACR above 9,000 mg/g is beyond the 99th percentile of the study cohort; interpret with care."]);
   $("alerts").innerHTML = a.map(([k, t]) => `<div class="alert${k === "stop" ? " stop" : ""}">${t}</div>`).join("");
@@ -432,7 +437,7 @@ function update() {
   drawScale(th, nn); drawDots(th); drawKdigo(gStage(egfr), aStage(uacr));
   const uTxt = $("uacr-unit").value === "mgmmol" ? `${num("uacr")} mg/mmol (${uacr.toFixed(0)} mg/g)` : `${uacr} mg/g`;
   $("note").textContent =
-    `TH-KFRE v1.0 2-year kidney failure risk: ${pct(th)} (${BAND_TEXT[b]}; ${ACTION[b][0].toLowerCase()}).\n` +
+    `TH-KFRE-VJ v1.0 2-year kidney failure risk: ${pct(th)} (${BAND_TEXT[b]}; ${ACTION[b][0].toLowerCase()}).\n` +
     `Published KFRE, non-North American: ${pct(nn)}.\n` +
     `Inputs: age ${age} y, ${male ? "male" : "female"}, eGFR ${egfr} mL/min/1.73 m², UACR ${uTxt}; ${G_LABEL[gStage(egfr)]}${A_LABEL[aStage(uacr)]}.`;
 }
@@ -442,9 +447,9 @@ function updateCr() {
   if (cr === null || cr <= 0) { $("cr-out").textContent = "Uses the age and sex above. The eGFR box fills in as you type."; return; }
   if (age === null) { $("cr-out").textContent = "Enter age first."; return; }
   const mg = $("cr-unit").value === "umol" ? cr / 88.4 : cr;
-  const e = ckdEpi2021(mg, age, sexMale());
+  const e = ckdEpi2009(mg, age, sexMale());
   $("egfr").value = e.toFixed(1);
-  $("cr-out").textContent = `CKD-EPI 2021: eGFR ${e.toFixed(1)} mL/min/1.73 m² (creatinine ${mg.toFixed(2)} mg/dL).`;
+  $("cr-out").textContent = `CKD-EPI 2009: eGFR ${e.toFixed(1)} mL/min/1.73 m² (creatinine ${mg.toFixed(2)} mg/dL).`;
 }
 
 function edited() { isExample = false; update(); }

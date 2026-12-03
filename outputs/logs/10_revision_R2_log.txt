@@ -1,0 +1,22 @@
+2-year cumulative incidence of kidney failure: 8.5% (6.9% to 10.3%)
+2-year cumulative incidence of death before kidney failure: 6.4% (4.9% to 7.9%)
+KFRE North American        ICI 0.041 (0.030-0.053); Brier 0.0458 (0.0383-0.0540); scaled 0.413 (0.310-0.506)
+KFRE non-North American    ICI 0.019 (0.012-0.029); Brier 0.0430 (0.0351-0.0518); scaled 0.448 (0.368-0.522)
+TH-KFRE                    ICI 0.002 (0.002-0.016); Brier 0.0429 (0.0345-0.0527); scaled 0.451 (0.358-0.535)
+
+Creatinine missing for 1 patient(s): recorded eGFR kept for them
+CKD-EPI 2009 (main analysis): median eGFR 33.3; eGFR >= 60: 0; eGFR < 30: 421
+   KFRE North American        C 0.940  O/E 0.68 (0.58-0.78)  CITL -0.72  slope 1.34 (1.18-1.53)  flagged@10% 30.7% sens 0.97
+   KFRE non-North American    C 0.940  O/E 0.89 (0.76-1.02)  CITL -0.20  slope 1.34 (1.18-1.53)  flagged@10% 24.9% sens 0.96
+   TH-KFRE                    C 0.940  O/E 1.00 (0.86-1.15)  CITL -0.00  slope 1.00 (0.88-1.14)  flagged@10% 18.9% sens 0.87
+CKD-EPI 2021: median eGFR 35.9; eGFR >= 60: 62; eGFR < 30: 365
+   KFRE North American        C 0.937  O/E 0.76 (0.65-0.87)  CITL -0.51  slope 1.28 (1.12-1.46)  flagged@10% 27.4% sens 0.96
+   KFRE non-North American    C 0.937  O/E 1.00 (0.86-1.15)  CITL -0.01  slope 1.28 (1.12-1.46)  flagged@10% 21.0% sens 0.89
+   TH-KFRE                    C 0.937  O/E 1.13 (0.97-1.30)  CITL +0.25  slope 0.95 (0.84-1.09)  flagged@10% 16.5% sens 0.82
+Thai eGFR: median eGFR 42.7; eGFR >= 60: 93; eGFR < 30: 178
+   KFRE North American        C 0.936  O/E 1.38 (1.19-1.59)  CITL +0.50  slope 1.30 (1.16-1.50)  flagged@10% 16.4% sens 0.82
+   KFRE non-North American    C 0.936  O/E 1.90 (1.64-2.19)  CITL +0.95  slope 1.30 (1.16-1.50)  flagged@10% 11.9% sens 0.70
+   TH-KFRE                    C 0.936  O/E 2.44 (2.07-2.89)  CITL +1.54  slope 0.96 (0.86-1.12)  flagged@10% 7.9% sens 0.61
+Thai guideline 2022 (eGFR <30 or UACR >300 mg/g): flagged 622 (58.8%), sens 1.00 (1.00-1.00), spec 0.45, PPV 0.14 (0.12-0.17), NNR 6.9; NB@10% 0.0293, NB@40% -0.2502
+eGFR <30 mL/min/1.73 m2: flagged 421 (39.8%), sens 0.93 (0.88-0.98), spec 0.65, PPV 0.20 (0.16-0.24), NNR 5.0; NB@10% 0.0442, NB@40% -0.1329
+eGFR <15 mL/min/1.73 m2: flagged 75 (7.1%), sens 0.52 (0.43-0.62), spec 0.97, PPV 0.63 (0.52-0.73), NNR 1.6; NB@10% 0.0415, NB@40% 0.0268

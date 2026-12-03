@@ -1,0 +1,21 @@
+Cohort n = 1057; KF events = 90; deaths = 68
+KFRE North American          CITL = -0.721 (-0.988 to -0.471); O/E = 0.675
+KFRE non-North American      CITL = -0.200 (-0.453 to +0.032); O/E = 0.889
+TH-KFRE (apparent)           CITL = -0.004 (-0.307 to +0.287); O/E = 0.999
+TH-KFRE CITL optimism = +0.0021; corrected = -0.006
+
+Pooled 4-variable KFRE (baseline-free measures):
+  model: Pooled KFRE (CKD-PC), 4-variable
+  Harrell_C: 0.9390336366142817
+  Harrell_C_lo: 0.9194123367263694
+  Harrell_C_hi: 0.9558074909155635
+  AUC_2y: 0.9494818806182468
+  AUC_2y_lo: 0.929485351276455
+  AUC_2y_hi: 0.9666751356627676
+  cal_slope: 1.4917666192895813
+  cal_slope_lo: 1.318642664804026
+  cal_slope_hi: 1.7029055664826358
+  delta_C_vs_original: -0.000562907820972347
+  delta_C_lo: -0.00313247747954557
+  delta_C_hi: 0.0018872252230285463
+  spearman_LP_pooled_vs_original: 0.9969230754535716

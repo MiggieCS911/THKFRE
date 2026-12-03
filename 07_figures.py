@@ -2,7 +2,7 @@
 
 Figure 1  Patient flow diagram                                     170 mm wide
 Figure 2  Cumulative incidence of kidney failure and death          85 mm wide
-Figure 3  Calibration of KFRE-NA, KFRE-nonNA and TH-KFRE           170 mm wide
+Figure 3  Calibration of KFRE-NA, KFRE-nonNA and TH-KFRE-VJ           170 mm wide
 Figure 4  Decision curves                                           85 mm wide
 Figure 5  Predicted vs observed risk in clinical risk categories   170 mm wide
 
@@ -37,40 +37,51 @@ def predictions(df):
 
 # ======================================================================== Figure 1
 def figure1(df):
+    """Revision R1: the five records removed at data cleaning (no usable UACR result, n = 2;
+    index eGFR >= 60, n = 3) did not meet the eligibility criteria and are counted with the
+    screening exclusions, so the diagram has a single exclusion step."""
     flow = pd.read_csv(TABLE_DIR / "flow_counts.csv").set_index("step")["n"]
     n_file = int(flow["Patients in analysis file"])
     assert SCREENING["identified"] - SCREENING["excluded_no_uacr"] - SCREENING["excluded_not_ckd"] == n_file
+    no_uacr = SCREENING["excluded_no_uacr"] + int(flow["Excluded: no UACR result"])
+    not_elig = SCREENING["excluded_not_ckd"] + int(flow["Excluded: eGFR >= 60"])
+    assert SCREENING["identified"] - no_uacr - not_elig == len(df)
     n_kf, n_death = int((df.status == 1).sum()), int((df.status == 2).sum())
     n_alive = len(df) - n_kf - n_death
 
-    fig, ax = plt.subplots(figsize=(S.DOUBLE, 112 * S.MM))
-    ax.set_xlim(0, 170); ax.set_ylim(0, 112); ax.axis("off")
+    fig, ax = plt.subplots(figsize=(S.DOUBLE, 86 * S.MM))
+    ax.set_xlim(0, 170); ax.set_ylim(0, 86); ax.axis("off")
     fig.subplots_adjust(left=0, right=1, bottom=0, top=1)
 
-    def box(x, y, w, h, text, bold=False, left=False):
+    def box(x, y, w, h, text, left=False):
         ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="square,pad=0", lw=0.6,
                                     ec=S.INK_2, fc="white"))
         ax.text(x + 2.5 if left else x + w / 2, y + h / 2, text, ha="left" if left else "center",
-                va="center", fontsize=7, fontweight="bold" if bold else "normal", linespacing=1.35)
+                va="center", fontsize=7, linespacing=1.35)
 
     def arrow(x0, y0, x1, y1):
         ax.annotate("", xy=(x1, y1), xytext=(x0, y0),
-                    arrowprops=dict(arrowstyle="-|>", lw=0.6, color=S.INK_2, mutation_scale=7))
+                    arrowprops=dict(arrowstyle="-|>", lw=0.6, color=S.INK_2, mutation_scale=7,
+                                    shrinkA=0, shrinkB=0))
 
-    cx, w = 6, 74            # main column
-    box(cx, 98, w, 12, f"Patients with CKD (ICD-10 N18.3–N18.9)\nattending the nephrology clinic, 2021–2022\nn = {SCREENING['identified']}")
-    box(96, 92, 72, 16, f"Excluded (n = {SCREENING['excluded_no_uacr'] + SCREENING['excluded_not_ckd']})\n"
-                        f"• No UACR measured: n = {SCREENING['excluded_no_uacr']}\n"
-                        f"• Did not meet CKD or eligibility\n   criteria: n = {SCREENING['excluded_not_ckd']}", left=True)
-    box(cx, 74, w, 10, f"Eligible patients with UACR\nn = {n_file}")
-    no_uacr = int(flow["Excluded: no UACR result"])
-    egfr60 = int(flow["Excluded: eGFR >= 60"])
-    box(96, 66, 72, 14, f"Excluded at data cleaning (n = {no_uacr + egfr60})\n"
-                        f"• No UACR result on record: n = {no_uacr}\n"
-                        f"• Baseline eGFR ≥60 mL/min/1.73 m²: n = {egfr60}", left=True)
-    box(cx, 48, w, 12, f"Analysis cohort\nn = {len(df)}\n(index visits: 2021 n = {(df.index_year == 2021).sum()}; "
-                       f"2022 n = {(df.index_year == 2022).sum()})", bold=False)
-    yb, hb, wb = 6, 22, 46
+    cx, w = 6, 74                     # main column
+    mid = cx + w / 2
+    top_y, top_h = 72, 12
+    box(cx, top_y, w, top_h, f"Patients with CKD (ICD-10 N18.3–N18.9)\nattending the nephrology clinic, 2021–2022\n"
+                             f"n = {SCREENING['identified']}")
+    ex_x, ex_y, ex_w, ex_h = 92, 50, 76, 16
+    box(ex_x, ex_y, ex_w, ex_h, f"Excluded (n = {no_uacr + not_elig})\n"
+                                f"• No UACR result: n = {no_uacr}\n"
+                                f"• Did not meet CKD or eligibility criteria: n = {not_elig}", left=True)
+    inc_y, inc_h = 32, 12
+    box(cx, inc_y, w, inc_h, f"Eligible patients included in the analysis\nn = {len(df)}\n"
+                             f"(index visits: 2021 n = {(df.index_year == 2021).sum()}; "
+                             f"2022 n = {(df.index_year == 2022).sum()})")
+    arrow(mid, top_y, mid, inc_y + inc_h)                       # main flow
+    ax.plot([mid, ex_x - 0.2], [ex_y + ex_h / 2] * 2, lw=0.6, c=S.INK_2)
+    arrow(ex_x - 3, ex_y + ex_h / 2, ex_x, ex_y + ex_h / 2)      # ends on the exclusion box edge
+
+    yb, hb, wb = 6, 18, 46
     xs = [6, 62, 118]
     texts = [f"Kidney failure\nwithin 2 years\nn = {n_kf} ({n_kf / len(df):.1%})\n"
              f"HD {int((df.krt_modality == 'HD').sum())}, PD {int((df.krt_modality == 'PD').sum())}",
@@ -78,14 +89,11 @@ def figure1(df):
              f"Alive without\nkidney failure at 2 years*\nn = {n_alive} ({n_alive / len(df):.1%})"]
     for x, t in zip(xs, texts):
         box(x, yb, wb, hb, t)
-    arrow(cx + w / 2, 98, cx + w / 2, 84)
-    arrow(cx + w / 2, 74, cx + w / 2, 60)
-    ax.plot([cx + w / 2, 95], [91, 91], lw=0.6, c=S.INK_2); arrow(95, 91, 96, 91)
-    ax.plot([cx + w / 2, 95], [67, 67], lw=0.6, c=S.INK_2); arrow(95, 67, 96, 67)
-    ax.plot([cx + w / 2, cx + w / 2], [48, 36], lw=0.6, c=S.INK_2)
-    ax.plot([xs[0] + wb / 2, xs[2] + wb / 2], [36, 36], lw=0.6, c=S.INK_2)
+    split = 28
+    ax.plot([mid, mid], [inc_y, split], lw=0.6, c=S.INK_2)
+    ax.plot([xs[0] + wb / 2, xs[2] + wb / 2], [split, split], lw=0.6, c=S.INK_2)
     for x in xs:
-        arrow(x + wb / 2, 36, x + wb / 2, yb + hb)
+        arrow(x + wb / 2, split, x + wb / 2, yb + hb)
     n_cens = int(((df.status == 0) & (df.time_days < H)).sum())
     ax.text(6, 1.5, f"*Includes {n_cens} patients censored before 2 years. HD, haemodialysis; PD, peritoneal dialysis; "
                     "UACR, urine albumin-to-creatinine ratio.", fontsize=6, color=S.INK_2, va="bottom")
@@ -196,10 +204,16 @@ def figure3(df, rng):
 
 # ======================================================================== Figure 4
 def figure4():
+    """Revision R1: adds the static Thai CKD guideline 2022 criteria (eGFR < 30 or
+    UACR > 300 mg/g) as a comparator (Reviewer 1, point 13); see 10_revision_R2.py."""
     dca = pd.read_csv(TABLE_DIR / "05_decision_curve.csv")
-    fig, ax = plt.subplots(figsize=(S.SINGLE, 66 * S.MM))
-    ax.plot(dca.threshold, dca.treat_all, color="#9a9890", lw=0.9, label="Refer all")
-    ax.axhline(0, color=S.INK_2, lw=0.8, label="Refer none")
+    rules = pd.read_csv(TABLE_DIR / "10_decision_curve_rules.csv")
+    fig, ax = plt.subplots(figsize=(S.SINGLE, 70 * S.MM))
+    ax.plot(dca.threshold, dca.treat_all, color="#9a9890", lw=0.9, label="Flag all patients")
+    ax.axhline(0, color=S.INK_2, lw=0.8, label="Flag no patients")
+    rule = "Thai guideline 2022 (eGFR <30 or UACR >300 mg/g)"
+    ax.plot(rules.threshold, rules[rule], color="#6b6a64", lw=1.0, ls=(0, (4, 1.5, 1, 1.5)),
+            label="Thai guideline criteria\n(eGFR <30 or UACR >300 mg/g)")
     for name in ["KFRE-NA", "KFRE-nonNA", "TH-KFRE v1.0"]:
         st = S.MODEL_STYLE[name]
         ax.plot(dca.threshold, dca[name], color=st["color"], ls=st["ls"], lw=1.3, label=st["label"])
@@ -209,7 +223,7 @@ def figure4():
     ax.set_xlim(0, 0.5); ax.set_ylim(-0.01, 0.09)
     ax.set_xticks(np.arange(0, 0.51, 0.1)); ax.set_xticklabels([f"{v:.0%}" for v in np.arange(0, 0.51, 0.1)])
     ax.set_xlabel("Threshold 2-year risk of kidney failure"); ax.set_ylabel("Net benefit")
-    ax.legend(loc="upper right", fontsize=6.5, handlelength=2.6)
+    ax.legend(loc="upper right", fontsize=6, handlelength=2.6)
     S.save(fig, FIG_DIR / "Figure4_decision_curve")
     plt.close(fig)
 

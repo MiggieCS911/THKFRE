@@ -2,8 +2,8 @@
 
 Main tables  -> outputs/tables/THKFRE_main_tables.docx
   Table 1  Baseline characteristics by 2-year outcome
-  Table 2  Predictive performance of the published KFRE and TH-KFRE
-  Table 3  KFRE linear predictor and baseline risks (published and TH-KFRE)
+  Table 2  Predictive performance of the published KFRE and TH-KFRE-VJ
+  Table 3  KFRE linear predictor and baseline risks (published and TH-KFRE-VJ)
   Table 4  Classification at clinical risk thresholds
 Additional file 1 -> outputs/tables/THKFRE_additional_file_1.docx
   Table S1 Model updating: apparent and optimism-corrected performance, LR tests
@@ -154,7 +154,7 @@ def table1(doc, df):
     rows += [
         row("Predicted 2-year risk, %, median (IQR)", lambda d: ""),
         row("   KFRE (non-North American)", lambda d: med_iqr(d.p_nonna)),
-        row("   TH-KFRE", lambda d: med_iqr(d.p_th)),
+        row("   TH-KFRE-VJ", lambda d: med_iqr(d.p_th)),
         row("KRT modality, n (%)ᵇ", lambda d: ""),
         row("   Haemodialysis", lambda d: n_pct(d.krt_modality == "HD") if (d.status == 1).any() else "–"),
         row("   Peritoneal dialysis", lambda d: n_pct(d.krt_modality == "PD") if (d.status == 1).any() else "–"),
@@ -176,8 +176,8 @@ def table2(doc):
     th = sens[(sens.subgroup == "Main analysis") & (sens.model == "TH-KFRE v1.0")].iloc[0]
     oc = pd.read_csv(TABLE_DIR / "04_optimism_corrected.csv").set_index("model").loc["M2 Recal. baseline+slope"]
     na, nn = v.loc["KFRE-NA (S0=0.9750)"], v.loc["KFRE-nonNA (S0=0.9832)"]
-    header = ["Measure", "KFRE\n(North American)", "KFRE\n(non-North American)", "TH-KFRE\n(apparent)",
-              "TH-KFRE\n(optimism-corrected)ᵃ"]
+    header = ["Measure", "KFRE\n(North American)", "KFRE\n(non-North American)", "TH-KFRE-VJ\n(apparent)",
+              "TH-KFRE-VJ\n(optimism-corrected)ᵃ"]
     rows = [
         ["Harrell's C", ci(na.Harrell_C, na.Harrell_C_lo, na.Harrell_C_hi), ci(nn.Harrell_C, nn.Harrell_C_lo, nn.Harrell_C_hi),
          ci(na.Harrell_C, na.Harrell_C_lo, na.Harrell_C_hi) + "ᵇ", f"{oc.corrected_Harrell_C:.3f}"],
@@ -200,11 +200,11 @@ def table2(doc):
     ]
     legend = ("Values are estimates (95% bootstrap confidence intervals, 1000 resamples). Death before kidney failure "
               "was treated as a competing event. ᵃBootstrap optimism correction with the whole updating procedure "
-              "repeated in each of 1000 resamples. ᵇTH-KFRE ranks patients identically to the KFRE (monotone "
+              "repeated in each of 1000 resamples. ᵇTH-KFRE-VJ ranks patients identically to the KFRE (monotone "
               "transformation of the same linear predictor), so discrimination is identical. ᶜAalen–Johansen cumulative "
               "incidence of kidney failure at 2 years. AUC, time-dependent area under the ROC curve (inverse probability "
               "of censoring weighted); O/E, observed-to-expected ratio; ICI, integrated calibration index.")
-    add_table(doc, "Table 2 Predictive performance of the published KFRE and TH-KFRE at 2 years",
+    add_table(doc, "Table 2 Predictive performance of the published KFRE and TH-KFRE-VJ at 2 years",
               header, rows, legend, [36, 34, 34, 34, 32])
 
 
@@ -213,7 +213,7 @@ def table3(doc):
     spec = json.loads((TABLE_DIR / "03_model_specifications.json").read_text())
     labels = {"age10": "Age, per 10 years", "male": "Male sex", "egfr5": "eGFR, per 5 mL/min/1.73 m²",
               "ln_uacr": "ln UACR (mg/g)"}
-    header = ["Predictor", "Centring value", "KFRE coefficient (HR)", "TH-KFRE effective coefficient (HR)ᵃ"]
+    header = ["Predictor", "Centring value", "KFRE coefficient (HR)", "TH-KFRE-VJ effective coefficient (HR)ᵃ"]
     rows = [[labels[v], f"{KFRE_MEANS[v]}", f"{KFRE_BETA[v]:.4f} ({np.exp(KFRE_BETA[v]):.2f})",
              f"{THKFRE_SLOPE * KFRE_BETA[v]:.4f} ({np.exp(THKFRE_SLOPE * KFRE_BETA[v]):.2f})"] for v in labels]
     rows += [["Baseline 2-year survival, S₀", "", f"{KFRE_S0_2Y_NORTH_AMERICA} (North American)\n"
@@ -222,10 +222,10 @@ def table3(doc):
               f"{THKFRE_SLOPE} (SE {spec['M2']['slope_se']:.3f})"]]
     legend = ("KFRE linear predictor LP = −0.2201 × (age/10 − 7.036) + 0.2467 × (male − 0.5642) − 0.5567 × (eGFR/5 − 7.222) "
               "+ 0.4510 × (ln UACR − 5.137). KFRE 2-year risk = 1 − S₀^exp(LP). "
-              f"TH-KFRE 2-year risk = 1 − {THKFRE_S0_2Y}^exp({THKFRE_SLOPE} × LP). "
-              "ᵃKFRE coefficient multiplied by the TH-KFRE slope; shown for interpretation only. "
+              f"TH-KFRE-VJ 2-year risk = 1 − {THKFRE_S0_2Y}^exp({THKFRE_SLOPE} × LP). "
+              "ᵃKFRE coefficient multiplied by the TH-KFRE-VJ slope; shown for interpretation only. "
               "HR, hazard ratio; SE, standard error.")
-    add_table(doc, "Table 3 KFRE linear predictor and TH-KFRE recalibration parameters",
+    add_table(doc, "Table 3 KFRE linear predictor and TH-KFRE-VJ recalibration parameters",
               header, rows, legend, [46, 26, 50, 50])
 
 
@@ -233,7 +233,7 @@ def table3(doc):
 def table4(doc):
     t = pd.read_csv(TABLE_DIR / "05_threshold_performance.csv")
     t = t[t.threshold.isin([0.10, 0.20, 0.40])]
-    names = {"KFRE-NA": "KFRE (North American)", "KFRE-nonNA": "KFRE (non-North American)", "TH-KFRE v1.0": "TH-KFRE"}
+    names = {"KFRE-NA": "KFRE (North American)", "KFRE-nonNA": "KFRE (non-North American)", "TH-KFRE v1.0": "TH-KFRE-VJ"}
     header = ["Threshold / model", "Flagged, n (%)", "Sensitivity", "Specificity", "PPV", "NPV", "NNR"]
     rows, bold = [], []
     for c in [0.10, 0.20, 0.40]:
@@ -259,7 +259,7 @@ def supplementary(doc):
     app = pd.read_csv(TABLE_DIR / "04_optimism_corrected.csv")
     lr = pd.read_csv(TABLE_DIR / "03_lr_tests.csv")
     names = {"M0a KFRE-NA": "M0a KFRE (North American)", "M0b KFRE-nonNA": "M0b KFRE (non-North American)",
-             "M1 Recal. baseline": "M1 Recalibrated baseline", "M2 Recal. baseline+slope": "M2 Baseline + slope (TH-KFRE)",
+             "M1 Recal. baseline": "M1 Recalibrated baseline", "M2 Recal. baseline+slope": "M2 Baseline + slope (TH-KFRE-VJ)",
              "M3a Refit Cox": "M3a Refit, cause-specific Cox", "M3b Refit Fine-Gray": "M3b Refit, Fine–Gray"}
     header = ["Model", "C (app / corr)", "O/E (app / corr)", "Slope (app / corr)", "ICI (app / corr)", "Brier (app / corr)"]
     rows = [[names[r.model], f"{r.apparent_Harrell_C:.3f} / {r.corrected_Harrell_C:.3f}",
@@ -278,17 +278,17 @@ def supplementary(doc):
     for g in sub.subgroup.unique():
         bold.append(len(rows))
         rows.append([g.replace(">=", "≥"), "", "", "", "", ""])
-        short = {"KFRE-NA": "KFRE (North American)", "KFRE-nonNA": "KFRE (non-North American)", "TH-KFRE v1.0": "TH-KFRE"}
+        short = {"KFRE-NA": "KFRE (North American)", "KFRE-nonNA": "KFRE (non-North American)", "TH-KFRE v1.0": "TH-KFRE-VJ"}
         for r in sub[sub.subgroup == g].itertuples():
             rows.append([f"   {short[r.model]}", f"{r.n}", f"{r.KF_events}",
                          f"{r.Harrell_C:.3f}", ci(r.O_E, r.O_E_lo, r.O_E_hi, 2),
                          ci(r.cal_slope, r.cal_slope_lo, r.cal_slope_hi, 2) if pd.notna(r.cal_slope) else "n/a"])
     add_table(doc, "Table S2 Performance in pre-specified subgroups", header, rows,
               "Age 65–74 and ≥75 years were added post hoc. Calibration slopes not estimated with fewer than 20 events (n/a). "
-              "TH-KFRE results are apparent (derived in the full cohort).", [56, 14, 18, 22, 32, 32], bold_rows=bold)
+              "TH-KFRE-VJ results are apparent (derived in the full cohort).", [56, 14, 18, 22, 32, 32], bold_rows=bold)
 
     cr = pd.read_csv(TABLE_DIR / "06_sensitivity_competing_risk.csv")
-    header = ["Group", "n", "Deaths", "Observed risk, AJ (%)", "Observed risk, 1−KM (%)", "TH-KFRE O/E: AJ / KM"]
+    header = ["Group", "n", "Deaths", "Observed risk, AJ (%)", "Observed risk, 1−KM (%)", "TH-KFRE-VJ O/E: AJ / KM"]
     rows = [[r["group"], f"{r['n']}", f"{r['deaths']}", f"{100 * r['observed_AJ']:.2f}", f"{100 * r['observed_KM']:.2f}",
              f"{r['O_E_AJ TH-KFRE v1.0']:.2f} / {r['O_E_KM TH-KFRE v1.0']:.2f}"] for _, r in cr.iterrows()]
     add_table(doc, "Table S3 Sensitivity analysis: death as competing event versus censoring", header, rows,
@@ -297,7 +297,7 @@ def supplementary(doc):
 
     tv = pd.read_csv(TABLE_DIR / "04_temporal_validation.csv")
     header = ["Model (developed 2021, tested 2022)", "Harrell's C", "O/E (95% CI)", "Slope", "ICI", "Brier"]
-    rows = [[names.get(r.model, r.model.replace("TH-KFRE v1.0", "TH-KFRE")), f"{r.Harrell_C:.3f}", ci(r.O_E, r.O_E_lo, r.O_E_hi, 2),
+    rows = [[names.get(r.model, r.model.replace("TH-KFRE v1.0", "TH-KFRE-VJ")), f"{r.Harrell_C:.3f}", ci(r.O_E, r.O_E_lo, r.O_E_hi, 2),
              f"{r.cal_slope:.2f}", f"{r.ICI:.3f}", f"{r.Brier:.4f}"] for r in tv.itertuples()]
     add_table(doc, "Table S4 Temporal validation: models developed in 2021, tested in 2022", header, rows,
               "Development: 2021 index visits (n = 389, 37 events); test: 2022 index visits (n = 668, 53 events).",

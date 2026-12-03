@@ -1,4 +1,6 @@
-# TH-KFRE: 2-year Kidney Failure Risk Equation in a Thai CKD cohort
+# TH-KFRE-VJ: 2-year Kidney Failure Risk Equation in a Thai CKD cohort
+
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.23552962.svg)](https://doi.org/10.5281/zenodo.23552962)
 
 Analysis code for the validation and updating of the 4-variable Kidney Failure
 Risk Equation (KFRE) at a 2-year horizon in patients with CKD stage 3-5 (non-dialysis),
@@ -16,15 +18,22 @@ export THKFRE_DATA=/path/to/validation_dataset_ThaiKFRE.xlsx
 De-identified data are available from the corresponding author on reasonable request with
 approval of the institutional review board.
 
-## TH-KFRE v1.0
+## TH-KFRE-VJ v1.0
 ```
 LP   = -0.2201 x (age/10 - 7.036) + 0.2467 x (male - 0.5642)
        - 0.5567 x (eGFR/5 - 7.222) + 0.4510 x (ln UACR[mg/g] - 5.137)     (published 4-variable KFRE)
 2-year risk of kidney failure = 1 - 0.99464 ^ exp(1.343 x LP)
 ```
-Use with eGFR < 60 mL/min/1.73 m2 and a measured UACR in mg/g (enter results below the detection
+Use with eGFR from the 2009 CKD-EPI creatinine equation (the equation used to derive TH-KFRE-VJ),
+eGFR < 60 mL/min/1.73 m2 and a measured UACR in mg/g (enter results below the detection
 limit as 1 mg/g). Worked example: a 60-year-old man with eGFR 20 and UACR 1000 mg/g has
 LP = 2.928 and a 2-year risk of 24.0% (27.1% with the published non-North American KFRE).
+
+## Online calculator
+`docs/index.html`, published at https://miggiecs911.github.io/THKFRE/. It gives the 2-year risk from
+the published KFRE (North American and non-North American) and TH-KFRE-VJ. When eGFR is calculated
+from serum creatinine, the calculator uses the 2009 CKD-EPI equation. `tests/test_calculator.js`
+checks it against the Python implementation.
 
 ## How to run
 ```bash
@@ -45,10 +54,12 @@ figures to `outputs/figures/` and the manuscript to `outputs/manuscript/`.
 | `01_clean_data.py` | Apply cleaning rules, freeze cohort, de-identify | done |
 | `02_validate_original.py` | External validation of published KFRE (NA and non-NA) | done |
 | `03_update_models.py` | Updating ladder: recalibration, Cox and Fine-Gray refit, LR tests | done |
-| `04_bootstrap_validation.py` | Bootstrap optimism correction (1,000x) + temporal validation 2021->2022 | done |
-| `05_clinical_utility.py` | Threshold performance, reclassification, decision curves (TH-KFRE v1.0 vs published KFRE) | done |
+| `04_bootstrap_validation.py` | Bootstrap optimism correction (1,000x); also a temporal validation 2021->2022, which is not reported in the revised manuscript | done |
+| `05_clinical_utility.py` | Threshold performance, reclassification, decision curves (TH-KFRE-VJ v1.0 vs published KFRE) | done |
 | `06_subgroups_sensitivity.py` | Subgroups (age, sex, eGFR, UACR) and sensitivity analyses | done |
-| `07_figures.py` | Figures 1-5 for BMC Nephrology (85/170 mm, 300 dpi, embedded fonts) | done |
+| `09_revision_R1.py` | Peer review round 1: calibration-in-the-large, pooled CKD-PC 4-variable equation (Table S4) | done |
+| `10_revision_R2.py` | Peer review round 1: confidence intervals for cumulative incidence and Table 2, alternative eGFR equations (Table S5), Thai guideline and eGFR criteria (Table S6, Figure 4) | done |
+| `07_figures.py` | Figures 1-5 for BMC Nephrology (85/170 mm, 300 dpi, embedded fonts); needs the output of `10_revision_R2.py` | done |
 | `08_tables.py` | Tables 1-4 and Additional file 1 (Tables S1-S4) as Word tables | done |
 | `manuscript/build_manuscript.py` | Manuscript draft, numbers pulled from outputs (added to the public repository after publication) | private |
 | `manuscript/build_tripod_checklist.py` | TRIPOD+AI checklist (added after publication) | private |
@@ -58,7 +69,7 @@ figures to `outputs/figures/` and the manuscript to `outputs/manuscript/`.
   (Fine-Gray) coefficients (max difference < 1e-6). The Fine-Gray model is implemented in
   `thkfre/finegray.py` because no standard Python package provides it.
 - `tests/test_core.py` checks the KFRE equation against the risks in the hospital file, the
-  non-North American baseline against Tangri 2016, the TH-KFRE equation, and the statistical
+  non-North American baseline against Tangri 2016, the TH-KFRE-VJ equation, and the statistical
   functions on simulated data (Aalen-Johansen = Kaplan-Meier without competing events,
   Fine-Gray = Cox without competing events, Harrell C extremes, unit calibration slope).
 - Reproducibility (16 Oct 2026): a clean run from the raw data reproduced every table, log,
@@ -75,5 +86,14 @@ Aggregate results only: `outputs/tables/*.csv` (performance, coefficients, calib
 decision curves, subgroups; no patient-level rows), `outputs/figures/` and `outputs/logs/`.
 Patient-level files (`outputs/derived/`) are excluded by `.gitignore`.
 
+## Version history
+- **1.1.0 (3 December 2026)**: revision after peer review (BMC Nephrology). The equation is renamed
+  TH-KFRE-VJ (KFRE recalibrated in Thai patients at Vajira Hospital); its coefficients are unchanged.
+  Added `09_revision_R1.py` and `10_revision_R2.py`; Figure 1 redrawn with all exclusions before the
+  eligibility step; Figure 4 adds the Thai guideline criteria; the calculator now calculates eGFR with
+  the 2009 CKD-EPI equation (version 1.0 used the 2021 equation, which is not the equation used to
+  derive TH-KFRE-VJ). Internal data and table labels still read "TH-KFRE".
+- **1.0.0 (16 October 2026)**: version accompanying the original submission.
+
 ## Citation and licence
-Please cite the accompanying paper (see `CITATION.cff`). Code released under the MIT licence.
+Please cite the accompanying paper (see `CITATION.cff`). The DOI badge above always resolves to the latest archived version on Zenodo. Code released under the MIT licence.

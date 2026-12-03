@@ -22,7 +22,7 @@ SURFACE = "#ffffff"
 
 # entity -> fixed style (same in every figure)
 MODEL_STYLE = {
-    "TH-KFRE v1.0": {"color": "#2a78d6", "ls": "-", "marker": "o", "label": "TH-KFRE"},
+    "TH-KFRE v1.0": {"color": "#2a78d6", "ls": "-", "marker": "o", "label": "TH-KFRE-VJ"},
     "KFRE-nonNA": {"color": "#eb6834", "ls": "--", "marker": "s", "label": "KFRE (non-North American)"},
     "KFRE-NA": {"color": "#1baf7a", "ls": "-.", "marker": "^", "label": "KFRE (North American)"},
 }
