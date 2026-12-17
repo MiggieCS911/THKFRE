@@ -1,0 +1,12 @@
+# patient-level data and derived files: never commit
+data/
+*.xlsx
+outputs/derived/
+# drafts and obsolete test outputs
+outputs/figures/draft_*
+outputs/tables/11_PIPELINE_TEST_*
+outputs/logs/11_PIPELINE_TEST_*
+# Python
+__pycache__/
+*.pyc
+.venv/

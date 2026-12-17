@@ -1,8 +1,8 @@
 cff-version: 1.2.0
 message: "If you use this code or the TH-KFRE-VJ equation, please cite the accompanying article."
-title: "TH-KFRE-VJ: validation and recalibration of the 4-variable Kidney Failure Risk Equation in Thai patients with CKD"
-version: "1.1.0"
-date-released: 2026-12-03
+title: "TH-KFRE-VJ: validation and updating of the Kidney Failure Risk Equations in Thai patients with CKD"
+version: "1.2.0"
+date-released: 2026-12-17
 license: MIT
 doi: "10.5281/zenodo.23552962"
 repository-code: "https://github.com/MiggieCS911/THKFRE"

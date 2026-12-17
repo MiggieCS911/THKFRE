@@ -2,8 +2,8 @@
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.23552962.svg)](https://doi.org/10.5281/zenodo.23552962)
 
-Analysis code for the validation and updating of the 4-variable Kidney Failure
-Risk Equation (KFRE) at a 2-year horizon in patients with CKD stage 3-5 (non-dialysis),
+Analysis code for the validation of the published 2-year Kidney Failure Risk Equations (KFRE;
+4-variable, 6-variable and pooled) and the updating of the 4-variable equation at a 2-year horizon in patients with CKD stage 3-5 (non-dialysis),
 Faculty of Medicine Vajira Hospital, Bangkok.
 
 Study plan (written before the analysis): `docs/THKFRE_research_plan.md`. Reporting follows TRIPOD+AI.
@@ -58,7 +58,8 @@ figures to `outputs/figures/` and the manuscript to `outputs/manuscript/`.
 | `05_clinical_utility.py` | Threshold performance, reclassification, decision curves (TH-KFRE-VJ v1.0 vs published KFRE) | done |
 | `06_subgroups_sensitivity.py` | Subgroups (age, sex, eGFR, UACR) and sensitivity analyses | done |
 | `09_revision_R1.py` | Peer review round 1: calibration-in-the-large, pooled CKD-PC 4-variable equation (Table S4) | done |
-| `10_revision_R2.py` | Peer review round 1: confidence intervals for cumulative incidence and Table 2, alternative eGFR equations (Table S5), Thai guideline and eGFR criteria (Table S6, Figure 4) | done |
+| `10_revision_R2.py` | Peer review round 1 (file name from the original numbering): confidence intervals for cumulative incidence and Table 2, alternative eGFR equations (Table S5), Thai guideline and eGFR criteria (Table S6, Figure 4) | done |
+| `11_revision_R2.py` | Peer review round 2: all published 2-year equations (4-variable North American, non-North American and pooled; 6-variable North American, non-North American and pooled) with CKD-EPI 2009 and 2021 eGFR (Table 2, Table S1), thresholds 5/10/20/40% for every equation (Tables 4 and S3), decision curves, data checks (index eGFR, follow-up). Needs the R2.1 data extract (diabetes, hypertension); bootstrap is resumable | done |
 | `07_figures.py` | Figures 1-5 for BMC Nephrology (85/170 mm, 300 dpi, embedded fonts); needs the output of `10_revision_R2.py` | done |
 | `08_tables.py` | Tables 1-4 and Additional file 1 (Tables S1-S4) as Word tables | done |
 | `manuscript/build_manuscript.py` | Manuscript draft, numbers pulled from outputs (added to the public repository after publication) | private |
@@ -87,6 +88,14 @@ decision curves, subgroups; no patient-level rows), `outputs/figures/` and `outp
 Patient-level files (`outputs/derived/`) are excluded by `.gitignore`.
 
 ## Version history
+- **1.2.0 (17 December 2026)**: second revision (BMC Nephrology). Added `11_revision_R2.py`: validation
+  of every published 2-year equation (4-variable and 6-variable, North American, non-North American and
+  pooled, with baseline survivals from Tangri et al. JAMA 2016, eAppendix 2), with eGFR from CKD-EPI
+  2009 and 2021, and threshold analysis at 5%, 10%, 20% and 40%. The 8-variable equation was not
+  evaluated (serum albumin missing for 81% of patients). The full refit (models M3a/M3b in
+  `03_update_models.py` and `04_bootstrap_validation.py`) is still computed but is no longer reported;
+  updating is reported as two steps (baseline risk; baseline risk and slope). TH-KFRE-VJ and the
+  calculator are unchanged. Added `.gitignore`.
 - **1.1.0 (3 December 2026)**: revision after peer review (BMC Nephrology). The equation is renamed
   TH-KFRE-VJ (KFRE recalibrated in Thai patients at Vajira Hospital); its coefficients are unchanged.
   Added `09_revision_R1.py` and `10_revision_R2.py`; Figure 1 redrawn with all exclusions before the

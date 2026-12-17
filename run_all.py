@@ -23,6 +23,7 @@ STEPS = [
     "06_subgroups_sensitivity.py",
     "09_revision_R1.py",
     "10_revision_R2.py",
+    "11_revision_R2.py",
     "07_figures.py",
     "08_tables.py",
     "manuscript/build_manuscript.py",
